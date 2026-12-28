@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>UnitFlow 86</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23140f08'/%3E%3Crect x='44' y='44' width='424' height='424' rx='84' fill='%231f170d' stroke='%23d97706' stroke-width='10'/%3E%3Ctext x='256' y='210' text-anchor='middle' font-family='monospace' font-size='132' font-weight='800' fill='%23fbbf24'%3EU86%3C/text%3E%3Cline x1='108' y1='264' x2='404' y2='264' stroke='%23b45309' stroke-width='8' stroke-linecap='round'/%3E%3Ctext x='256' y='352' text-anchor='middle' font-family='monospace' font-size='58' font-weight='700' fill='%23fde68a'%3Em %E2%96%B6 ft%3C/text%3E%3Ctext x='256' y='418' text-anchor='middle' font-family='monospace' font-size='38' font-weight='600' fill='%23b47b21'%3EUNITFLOW%3C/text%3E%3C/svg%3E">
+  <style>
+    /* =========================================================================
+       1. BASE RESET & SYSTEM FONT STACK (Zero External Dependencies / Offline)
+       ========================================================================= */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .font-mono-lcd {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* =========================================================================
+       2. THREE SWITCHABLE THEMES: Dark, Olive-Green TI-86 LCD, Amber
+       ========================================================================= */
+    html.theme-dark {
+      --bg-app: #0b1120;
+      --bg-shell: #111827;
+      --border-shell: #1f2937;
+      --bg-lcd: #0f172a;
+      --border-lcd: #334155;
+      --text-lcd: #e2e8f0;
+      --text-lcd-muted: #94a3b8;
+      --text-lcd-accent: #38bdf8;
+      --text-lcd-err: #f87171;
+      --bg-softkey: #1e293b;
+      --bg-softkey-hover: #334155;
+      --text-softkey: #e2e8f0;
+      --border-softkey: #475569;
+      --bg-key-num: #1f2937;
+      --bg-key-op: #334155;
+      --bg-key-fn: #1e293b;
+      --bg-key-exit: #3f1d2e;
+      --text-key-exit: #fda4af;
+      --bg-key-frac: #0284c7;
+      --text-key-frac: #ffffff;
+      --bg-key-enter: #10b981;
+      --text-key-enter: #052e16;
+      --text-key: #f8fafc;
+      --border-key: #374151;
+      --bg-header: #0f172a;
+      --text-header: #f1f5f9;
+      --cursor-color: #38bdf8;
+      --divider-lcd: rgba(255, 255, 255, 0.12);
+      --hover-row: rgba(255, 255, 255, 0.06);
+    }
+
+    html.theme-lcd {
+      --bg-app: #262925;
+      --bg-shell: #353935;
+      --border-shell: #1f221f;
+      --bg-lcd: #98a886;
+      --border-lcd: #4f5946;
+      --text-lcd: #172011;
+      --text-lcd-muted: #34402a;
+      --text-lcd-accent: #0b1207;
+      --text-lcd-err: #5c0c0c;
+      --bg-softkey: #1f2917;
+      --bg-softkey-hover: #2d3b22;
+      --text-softkey: #c5d4b4;
+      --border-softkey: #172011;
+      --bg-key-num: #4b504a;
+      --bg-key-op: #3d413c;
+      --bg-key-fn: #2c302b;
+      --bg-key-exit: #4a2a24;
+      --text-key-exit: #f2cdc4;
+      --bg-key-frac: #2f5266;
+      --text-key-frac: #e6f2f7;
+      --bg-key-enter: #2b4c3f;
+      --text-key-enter: #e6f7ef;
+      --text-key: #eef2ec;
+      --border-key: #232622;
+      --bg-header: #2b2f2a;
+      --text-header: #e2e8dc;
+      --cursor-color: #172011;
+      --divider-lcd: rgba(0, 0, 0, 0.22);
+      --hover-row: rgba(0, 0, 0, 0.08);
+    }
+
+    html.theme-amber {
+      --bg-app: #140f08;
+      --bg-shell: #1f170d;
+      --border-shell: #382917;
+      --bg-lcd: #1a1207;
+      --border-lcd: #5c4018;
+      --text-lcd: #fbbf24;
+      --text-lcd-muted: #b47b21;
+      --text-lcd-accent: #fde68a;
+      --text-lcd-err: #f87171;
+      --bg-softkey: #2e200d;
+      --bg-softkey-hover: #422e12;
+      --text-softkey: #fcd34d;
+      --border-softkey: #6b4a1b;
+      --bg-key-num: #291e11;
+      --bg-key-op: #3d2c16;
+      --bg-key-fn: #24190c;
+      --bg-key-exit: #451c1c;
+      --text-key-exit: #fca5a5;
+      --bg-key-frac: #b45309;
+      --text-key-frac: #fffbeb;
+      --bg-key-enter: #d97706;
+      --text-key-enter: #1a1004;
+      --text-key: #fef3c7;
+      --border-key: #47331a;
+      --bg-header: #1a1208;
+      --text-header: #fde68a;
+      --cursor-color: #fbbf24;
+      --divider-lcd: rgba(251, 191, 36, 0.18);
+      --hover-row: rgba(251, 191, 36, 0.08);
+    }
+
+    /* =========================================================================
+       3. LAYOUT & COMPONENT STYLES
+       ========================================================================= */
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-header);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      background-color: var(--bg-shell);
+      border-left: 1px solid var(--border-shell);
+      border-right: 1px solid var(--border-shell);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .app-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-shell);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-title span { opacity: 0.7; }
+    .mode-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      opacity: 0.8;
+    }
+
+    .theme-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: transparent;
+      color: inherit;
+      border: 1px solid currentColor;
+      opacity: 0.9;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .theme-btn:active { transform: scale(0.95); }
+
+    /* LCD Section */
+    .lcd-section {
+      padding: 8px 10px 6px 10px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .lcd-panel {
+      background-color: var(--bg-lcd);
+      border: 2px solid var(--border-lcd);
+      color: var(--text-lcd);
+      border-radius: 12px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .history-tape {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 12px;
+      font-size: 14px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .history-tape::-webkit-scrollbar { width: 4px; }
+    .history-tape::-webkit-scrollbar-track { background: transparent; }
+    .history-tape::-webkit-scrollbar-thumb {
+      background: var(--text-lcd-muted);
+      border-radius: 4px;
+      opacity: 0.45;
+    }
+
+    .history-empty {
+      font-size: 12px;
+      opacity: 0.55;
+      font-style: italic;
+      text-align: center;
+      padding: 16px 0;
+    }
+
+    .history-item {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 4px 6px;
+      transition: background-color 0.1s ease;
+    }
+    .history-item:hover, .history-item:active {
+      background-color: var(--hover-row);
+    }
+    .history-expr {
+      font-size: 16px;
+      opacity: 0.85;
+      white-space: normal;
+      word-break: break-word;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      line-height: 1.35;
+    }
+    .history-res {
+      text-align: right;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text-lcd-accent);
+      word-break: break-all;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      line-height: 1.35;
+    }
+    .history-res.is-err {
+      color: var(--text-lcd-err);
+    }
+
+    /* TI-89 Style Pretty-Print Stacked Fractions */
+    .pp-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      font-size: 0.78em;
+      line-height: 1.05;
+      margin: 0 2px;
+    }
+    .pp-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .pp-den {
+      padding: 1px 3px 0;
+    }
+
+    /* Live Expression Bar */
+    .expr-bar {
+      padding: 8px 12px;
+      border-top: 1px solid var(--divider-lcd);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: 46px;
+    }
+    .expr-prompt {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.6;
+      user-select: none;
+    }
+    .expr-display {
+      font-size: 18px;
+      font-weight: 600;
+      flex: 1;
+      white-space: nowrap;
+      overflow-x: auto;
+      line-height: 1.25;
+      scrollbar-width: none;
+    }
+    .expr-display::-webkit-scrollbar { display: none; }
+
+    /* Blinking Cursor */
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .lcd-cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.12em;
+      background-color: var(--cursor-color);
+      vertical-align: text-bottom;
+      margin-left: 1px;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* 5x2 On-LCD Soft-Key Grid */
+    .lcd-menu-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-top: 1px solid var(--divider-lcd);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .lcd-soft-btn {
+      background-color: var(--bg-softkey);
+      color: var(--text-softkey);
+      border: 1px solid var(--border-softkey);
+      border-radius: 6px;
+      padding: 10px 2px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, background-color 0.1s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .lcd-soft-btn:active {
+      transform: scale(0.95);
+      background-color: var(--bg-softkey-hover);
+    }
+    .lcd-soft-btn.is-empty {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+    .lcd-soft-btn.is-trig {
+      background-color: var(--bg-key-frac);
+      color: var(--text-key-frac);
+      border-color: var(--bg-key-frac);
+    }
+
+    /* Keypad Section */
+    .keypad-section {
+      padding: 4px 10px calc(10px + env(safe-area-inset-bottom, 0px)) 10px;
+      flex-shrink: 0;
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .calc-key {
+      border: 1px solid var(--border-key);
+      color: var(--text-key);
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.06s ease, filter 0.08s ease;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+    }
+    .calc-key:active {
+      transform: translateY(1px) scale(0.97);
+      filter: brightness(1.12);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .h-row-fn  { height: 44px; font-size: 12px; }
+    .h-row-std { height: 48px; font-size: 18px; }
+    .col-span-2 { grid-column: span 2 / span 2; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-xl { font-size: 20px; }
+    .text-op { font-size: 24px; font-weight: 700; }
+
+    .key-num   { background-color: var(--bg-key-num); }
+    .key-op    { background-color: var(--bg-key-op); }
+    .key-fn    { background-color: var(--bg-key-fn); }
+    .key-clear { color: #fb7185; }
+    .key-exit  { background-color: var(--bg-key-exit); color: var(--text-key-exit); font-weight: 700; }
+    .key-frac  { background-color: var(--bg-key-frac); color: var(--text-key-frac); font-weight: 700; }
+    .key-enter { background-color: var(--bg-key-enter); color: var(--text-key-enter); font-weight: 700; }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translate(-50%, -8px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: rgba(15, 23, 42, 0.95);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-wrap">
+        <span class="font-mono-lcd brand-title">UnitFlow <span>86</span></span>
+        <span id="status-mode" class="font-mono-lcd mode-badge">CONV: TOP</span>
+      </div>
+      <button id="btn-theme" type="button" class="font-mono-lcd theme-btn">
+        Theme: Dark
+      </button>
+    </header>
+
+    <!-- LCD Screen Region -->
+    <section class="lcd-section">
+      <div class="lcd-panel">
+        <!-- Scrollable Expression History Tape -->
+        <div id="history-tape" class="history-tape font-mono-lcd"></div>
+
+        <!-- Live Inline Expression Input Bar -->
+        <div class="expr-bar">
+          <span class="font-mono-lcd expr-prompt">›</span>
+          <div id="expr-display" class="font-mono-lcd expr-display"><span class="lcd-cursor"></span></div>
+        </div>
+
+        <!-- 5x2 On-LCD Soft-Key Grid (10 slots, always 2 rows of 5, NO separate F1-F5 row) -->
+        <div id="lcd-menu-bar" class="lcd-menu-bar font-mono-lcd"></div>
+      </div>
+    </section>
+
+    <!-- On-Screen Calculator Keypad -->
+    <section class="keypad-section">
+      <div class="keypad-grid font-mono-lcd">
+        <!-- Row 1: EXIT (replaces _), A b/c (replaces ►), F↔D (replaces ANS), DEL, CLEAR -->
+        <button type="button" class="calc-key key-exit h-row-fn" id="btn-exit" title="Return to unit categories">EXIT</button>
+        <button type="button" class="calc-key key-frac h-row-fn" id="btn-frac" title="TI-30X IIS fraction key (⌟)">A b/c</button>
+        <button type="button" class="calc-key key-fn h-row-fn" id="btn-to-frac" title="Convert decimal to nearest 1/32">►FRAC</button>
+        <button type="button" class="calc-key key-fn h-row-fn" id="btn-del">DEL</button>
+        <button type="button" class="calc-key key-fn key-clear h-row-fn" id="btn-clear">CLEAR</button>
+
+        <!-- Row 2 -->
+        <button type="button" class="calc-key key-num h-row-std" data-insert="7">7</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="8">8</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="9">9</button>
+        <button type="button" class="calc-key key-op h-row-std text-base" data-insert="(">(</button>
+        <button type="button" class="calc-key key-op h-row-std text-base" data-insert=")">)</button>
+
+        <!-- Row 3 -->
+        <button type="button" class="calc-key key-num h-row-std" data-insert="4">4</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="5">5</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="6">6</button>
+        <button type="button" class="calc-key key-op h-row-std text-op" data-insert="×">×</button>
+        <button type="button" class="calc-key key-op h-row-std text-op" data-insert="÷">÷</button>
+
+        <!-- Row 4 -->
+        <button type="button" class="calc-key key-num h-row-std" data-insert="1">1</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="2">2</button>
+        <button type="button" class="calc-key key-num h-row-std" data-insert="3">3</button>
+        <button type="button" class="calc-key key-op h-row-std text-op" data-insert="+">+</button>
+        <button type="button" class="calc-key key-op h-row-std text-op" data-insert="-">−</button>
+
+        <!-- Row 5 -->
+        <button type="button" class="calc-key key-num h-row-std col-span-2" data-insert="0">0</button>
+        <button type="button" class="calc-key key-num h-row-std text-xl" data-insert=".">.</button>
+        <button type="button" class="calc-key key-enter h-row-std text-sm col-span-2" id="btn-enter">ENTER</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="font-mono-lcd">Copied!</div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT 9 CATEGORIES & UNIT DEFINITIONS
+    //    Dimension vector: [Length, Mass, Time, Temp]
+    //    Excluded: dyn, °R, ha, mil, ozf, torr, mbar, ENERG, POWER
+    //    Renamed: ac -> acre, kn -> knots
+    //    Swapped: ft and km in LNGTH
+    // =========================================================================
+    const UNITS = {
+      // 1. LNGTH [1,0,0,0] -> base: m
+      'm':   { dim: [1,0,0,0], factor: 1, label: 'm' },
+      'km':  { dim: [1,0,0,0], factor: 1000, label: 'km' },
+      'cm':  { dim: [1,0,0,0], factor: 1e-2, label: 'cm' },
+      'mm':  { dim: [1,0,0,0], factor: 1e-3, label: 'mm' },
+      'ft':  { dim: [1,0,0,0], factor: 0.3048, label: 'ft' },
+      'in':  { dim: [1,0,0,0], factor: 0.0254, label: 'in' },
+      'yd':  { dim: [1,0,0,0], factor: 0.9144, label: 'yd' },
+      'mi':  { dim: [1,0,0,0], factor: 1609.344, label: 'mi' },
+
+      // 2. AREA [2,0,0,0] -> base: m²
+      'm²':   { dim: [2,0,0,0], factor: 1, label: 'm²' },
+      'km²':  { dim: [2,0,0,0], factor: 1e6, label: 'km²' },
+      'cm²':  { dim: [2,0,0,0], factor: 1e-4, label: 'cm²' },
+      'mm²':  { dim: [2,0,0,0], factor: 1e-6, label: 'mm²' },
+      'ft²':  { dim: [2,0,0,0], factor: 0.09290304, label: 'ft²' },
+      'in²':  { dim: [2,0,0,0], factor: 0.00064516, label: 'in²' },
+      'yd²':  { dim: [2,0,0,0], factor: 0.83612736, label: 'yd²' },
+      'mi²':  { dim: [2,0,0,0], factor: 2589988.110336, label: 'mi²' },
+      'acre': { dim: [2,0,0,0], factor: 4046.8564224, label: 'acre' },
+
+      // 3. VOL [3,0,0,0] -> base: m³
+      'L':     { dim: [3,0,0,0], factor: 1e-3, label: 'L' },
+      'mL':    { dim: [3,0,0,0], factor: 1e-6, label: 'mL' },
+      'm³':    { dim: [3,0,0,0], factor: 1, label: 'm³' },
+      'cm³':   { dim: [3,0,0,0], factor: 1e-6, label: 'cm³' },
+      'gal':   { dim: [3,0,0,0], factor: 3.785411784e-3, label: 'gal' },
+      'qt':    { dim: [3,0,0,0], factor: 9.46352946e-4, label: 'qt' },
+      'pt':    { dim: [3,0,0,0], factor: 4.73176473e-4, label: 'pt' },
+      'cup':   { dim: [3,0,0,0], factor: 2.365882365e-4, label: 'cup' },
+      'fl_oz': { dim: [3,0,0,0], factor: 2.95735295625e-5, label: 'fl_oz' },
+      'in³':   { dim: [3,0,0,0], factor: 1.6387064e-5, label: 'in³' },
+
+      // 4. TIME [0,0,1,0] -> base: s
+      's':   { dim: [0,0,1,0], factor: 1, label: 's' },
+      'ms':  { dim: [0,0,1,0], factor: 1e-3, label: 'ms' },
+      'min': { dim: [0,0,1,0], factor: 60, label: 'min' },
+      'hr':  { dim: [0,0,1,0], factor: 3600, label: 'hr' },
+      'day': { dim: [0,0,1,0], factor: 86400, label: 'day' },
+      'wk':  { dim: [0,0,1,0], factor: 604800, label: 'wk' },
+      'yr':  { dim: [0,0,1,0], factor: 31557600, label: 'yr' },
+
+      // 5. TEMP [0,0,0,1] -> exact affine conversion via Kelvin
+      '°C': { dim: [0,0,0,1], factor: 1, isTemp: true, label: '°C' },
+      '°F': { dim: [0,0,0,1], factor: 5/9, isTemp: true, label: '°F' },
+      'K':  { dim: [0,0,0,1], factor: 1, isTemp: true, label: 'K' },
+
+      // 6. MASS [0,1,0,0] -> base: kg
+      'kg':  { dim: [0,1,0,0], factor: 1, label: 'kg' },
+      'g':   { dim: [0,1,0,0], factor: 1e-3, label: 'g' },
+      'mg':  { dim: [0,1,0,0], factor: 1e-6, label: 'mg' },
+      'lb':  { dim: [0,1,0,0], factor: 0.45359237, label: 'lb' },
+      'oz':  { dim: [0,1,0,0], factor: 0.028349523125, label: 'oz' },
+      'ton': { dim: [0,1,0,0], factor: 907.18474, label: 'ton' },
+      'st':  { dim: [0,1,0,0], factor: 6.35029318, label: 'st' },
+
+      // 7. FORCE [1,1,-2,0] -> base: N
+      'N':   { dim: [1,1,-2,0], factor: 1, label: 'N' },
+      'kN':  { dim: [1,1,-2,0], factor: 1000, label: 'kN' },
+      'lbf': { dim: [1,1,-2,0], factor: 4.4482216152605, label: 'lbf' },
+
+      // 8. PRESS [-1,1,-2,0] -> base: Pa
+      'Pa':  { dim: [-1,1,-2,0], factor: 1, label: 'Pa' },
+      'kPa': { dim: [-1,1,-2,0], factor: 1000, label: 'kPa' },
+      'bar': { dim: [-1,1,-2,0], factor: 100000, label: 'bar' },
+      'psi': { dim: [-1,1,-2,0], factor: 6894.757293168, label: 'psi' },
+      'atm': { dim: [-1,1,-2,0], factor: 101325, label: 'atm' },
+
+      // 9. SPEED [1,0,-1,0] -> base: m/s
+      'm/s':   { dim: [1,0,-1,0], factor: 1, label: 'm/s' },
+      'km/h':  { dim: [1,0,-1,0], factor: 1000 / 3600, label: 'km/h' },
+      'mph':   { dim: [1,0,-1,0], factor: 1609.344 / 3600, label: 'mph' },
+      'ft/s':  { dim: [1,0,-1,0], factor: 0.3048, label: 'ft/s' },
+      'knots': { dim: [1,0,-1,0], factor: 1852 / 3600, label: 'knots' }
+    };
+
+    const CATEGORIES = [
+      { id: 'LENGTH',   name: 'LENGTH',   units: ['m', 'km', 'cm', 'mm', 'ft', 'in', 'yd', 'mi'] },
+      { id: 'AREA',     name: 'AREA',     units: ['m²', 'km²', 'cm²', 'mm²', 'ft²', 'in²', 'yd²', 'mi²', 'acre'] },
+      { id: 'VOLUME',   name: 'VOLUME',   units: ['L', 'mL', 'm³', 'cm³', 'gal', 'qt', 'pt', 'cup', 'fl_oz', 'in³'] },
+      { id: 'TIME',     name: 'TIME',     units: ['s', 'ms', 'min', 'hr', 'day', 'wk', 'yr'] },
+      { id: 'TEMP',     name: 'TEMP',     units: ['°C', '°F', 'K'] },
+      { id: 'MASS',     name: 'MASS',     units: ['kg', 'g', 'mg', 'lb', 'oz', 'ton', 'st'] },
+      { id: 'FORCE',    name: 'FORCE',    units: ['N', 'kN', 'lbf'] },
+      { id: 'PRESSURE', name: 'PRESSURE', units: ['Pa', 'kPa', 'bar', 'psi', 'atm'] },
+      { id: 'SPEED',    name: 'SPEED',    units: ['m/s', 'km/h', 'mph', 'ft/s', 'knots'] }
+    ];
+
+    const TRIG_SLOTS = [
+      { label: 'sin',   insert: 'sin(' },
+      { label: 'cos',   insert: 'cos(' },
+      { label: 'tan',   insert: 'tan(' },
+      null,
+      null,
+      { label: 'sin⁻¹', insert: 'sin⁻¹(' },
+      { label: 'cos⁻¹', insert: 'cos⁻¹(' },
+      { label: 'tan⁻¹', insert: 'tan⁻¹(' },
+      null,
+      null
+    ];
+
+    // =========================================================================
+    const THEMES = [
+      { cls: 'theme-dark',  label: 'Dark',  meta: '#0f172a' },
+      { cls: 'theme-lcd',   label: 'LCD',   meta: '#2b2f2a' },
+      { cls: 'theme-amber', label: 'Amber', meta: '#1a1208' }
+    ];
+    let themeIdx = 0;
+
+    let expr = '';
+    let lastAns = null;
+    let currentCat = null; // null = top-level 5x2 category menu
+    let history = [];
+
+    const historyEl  = document.getElementById('history-tape');
+    const exprEl     = document.getElementById('expr-display');
+    const menuBarEl  = document.getElementById('lcd-menu-bar');
+    const statusMode = document.getElementById('status-mode');
+    const btnTheme   = document.getElementById('btn-theme');
+    const toastEl    = document.getElementById('toast');
+    let toastTimer   = null;
+
+    // =========================================================================
+    // 3. FRACTION, UNIT & EXPRESSION ENGINE
+    // =========================================================================
+    function dimsEqual(a, b) {
+      return a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
+    }
+
+    function toKelvin(val, key) {
+      if (key === 'K') return val;
+      if (key === '°C') return val + 273.15;
+      if (key === '°F') return (val - 32) * 5 / 9 + 273.15;
+      return val;
+    }
+
+    function fromKelvin(k, key) {
+      if (key === 'K') return k;
+      if (key === '°C') return k - 273.15;
+      if (key === '°F') return (k - 273.15) * 9 / 5 + 32;
+      return k;
+    }
+
+    /**
+     * Appends any missing closing parentheses so inputs like sin(30 or (2+3
+     * automatically evaluate and appear closed in the history tape.
+     */
+    function autoCloseParens(str) {
+      let open = 0;
+      for (let i = 0; i < str.length; i++) {
+        if (str[i] === '(') open++;
+        else if (str[i] === ')' && open > 0) open--;
+      }
+      return open > 0 ? str + ')'.repeat(open) : str;
+    }
+
+    /**
+     * Expands TI-30X IIS fraction notation (`⌟`) into arithmetic expressions:
+     * - Mixed number:  1⌟3⌟4 -> (1+(3/4))
+     * - Simple frac:   3⌟4   -> (3/4)
+     */
+    function expandFractions(str) {
+      // Mixed numbers first (e.g. 1⌟3⌟4 or -1⌟3⌟4)
+      let out = str.replace(
+        /(^|[^0-9.])(-?\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)/g,
+        (m, prefix, whole, num, den) => {
+          const d = parseFloat(den);
+          if (d === 0) throw new Error('ERR: DIV BY 0');
+          const sign = whole.startsWith('-') ? -1 : 1;
+          const absWhole = Math.abs(parseFloat(whole));
+          return `${prefix}(${sign * (absWhole + parseFloat(num) / d)})`;
+        }
+      );
+      // Simple fractions (e.g. 3⌟4 or -3⌟4)
+      out = out.replace(
+        /(^|[^0-9.])(-?\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)/g,
+        (m, prefix, num, den) => {
+          const d = parseFloat(den);
+          if (d === 0) throw new Error('ERR: DIV BY 0');
+          return `${prefix}(${num}/${den})`;
+        }
+      );
+      return out;
+    }
+
+    /**
+     * Parses a unit string (including compound units like m/s or N*m)
+     * into its base SI factor and dimension vector [L, M, T, Temp].
+     */
+    function parseUnit(uStr) {
+      if (UNITS[uStr]) {
+        return {
+          dim: [...UNITS[uStr].dim],
+          factor: UNITS[uStr].factor,
+          isTemp: !!UNITS[uStr].isTemp,
+          key: uStr
+        };
+      }
+      const parts = uStr.split('/');
+      if (parts.length === 2 && UNITS[parts[0]] && UNITS[parts[1]]) {
+        const a = UNITS[parts[0]];
+        const b = UNITS[parts[1]];
+        return {
+          dim: a.dim.map((d, i) => d - b.dim[i]),
+          factor: a.factor / b.factor,
+          isTemp: false,
+          key: uStr
+        };
+      }
+      throw new Error(`ERR: UNIT ${uStr}`);
+    }
+
+    /**
+     * Converts a numeric value from one unit to another with dimension checking
+     * and exact affine temperature handling (°C, °F, K).
+     */
+    function convertValue(val, fromU, toU) {
+      const f = parseUnit(fromU);
+      const t = parseUnit(toU);
+      if (!dimsEqual(f.dim, t.dim)) {
+        throw new Error('ERR: DIM MISMATCH');
+      }
+      if (f.isTemp && t.isTemp) {
+        return fromKelvin(toKelvin(val, f.key), t.key);
+      }
+      return (val * f.factor) / t.factor;
+    }
+
+    /**
+     * Evaluates an inline expression with fractions, math, and unit conversions.
+     */
+    function evaluateExpression(rawExpr) {
+      let s = rawExpr.trim();
+      if (!s) return '';
+
+      s = s.replace(/\bANS\b/g, `(${lastAns ?? 0})`);
+      s = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+
+      // Expand TI-30X IIS fractions BEFORE inline unit conversions
+      s = expandFractions(s);
+
+      // Evaluate inline unit conversions: <number or (expr)>_<fromUnit> ▶ <toUnit>
+      const convRegex = /(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?|\((?:[^()]|\([^()]*\))+\))_([A-Za-z_µ°²³\/\*]+)\s*▶\s*([A-Za-z_µ°²³\/\*]+)/g;
+      let changed = true;
+      let guard = 0;
+      while (changed && guard++ < 20) {
+        changed = false;
+        s = s.replace(convRegex, (match, numPart, fromU, toU) => {
+          changed = true;
+          const val = evalMathOnly(numPart);
+          const converted = convertValue(val, fromU, toU);
+          return `(${converted})`;
+        });
+      }
+
+      if (s.includes('▶') || s.includes('_')) {
+        throw new Error('ERR: SYNTAX');
+      }
+
+      const result = evalMathOnly(s);
+      if (typeof result !== 'number' || !Number.isFinite(result)) {
+        throw new Error('ERR: MATH');
+      }
+      return result;
+    }
+
+    function evalMathOnly(mathStr) {
+      let sanitized = mathStr.trim();
+      if (!/^[0-9eE+\-*/().\s sincota⁻¹]+$/.test(sanitized)) {
+        throw new Error('ERR: SYNTAX');
+      }
+      // Map degree-based trig functions to safe JS helpers
+      sanitized = sanitized
+        .replace(/sin⁻¹\(/g, '__asin(')
+        .replace(/cos⁻¹\(/g, '__acos(')
+        .replace(/tan⁻¹\(/g, '__atan(')
+        .replace(/\bsin\(/g, '__sin(')
+        .replace(/\bcos\(/g, '__cos(')
+        .replace(/\btan\(/g, '__tan(');
+      try {
+        return Function(
+          '"use strict";' +
+          'const __sin  = x => Math.sin(x * Math.PI / 180);' +
+          'const __cos  = x => Math.cos(x * Math.PI / 180);' +
+          'const __tan  = x => Math.tan(x * Math.PI / 180);' +
+          'const __asin = x => Math.asin(x) * 180 / Math.PI;' +
+          'const __acos = x => Math.acos(x) * 180 / Math.PI;' +
+          'const __atan = x => Math.atan(x) * 180 / Math.PI;' +
+          `return (${sanitized});`
+        )();
+      } catch {
+        throw new Error('ERR: SYNTAX');
+      }
+    }
+
+    function formatNumber(n) {
+      if (Math.abs(n) === 0) return '0';
+      if (Math.abs(n) >= 1e10 || (Math.abs(n) < 1e-6 && Math.abs(n) > 0)) {
+        return n.toPrecision(8).replace(/\.?0+e/, 'e');
+      }
+      return parseFloat(n.toPrecision(10)).toString();
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    /**
+     * Converts a decimal number to the nearest 1/32 in TI-30X IIS notation (`⌟`),
+     * reduced to lowest terms (e.g., 1.375 -> 1⌟3⌟8, 0.75 -> 3⌟4).
+     */
+    function decimalToFraction32(val) {
+      if (!Number.isFinite(val)) return '0';
+      const sign = val < 0 ? '-' : '';
+      const abs = Math.abs(val);
+      const total32 = Math.round(abs * 32);
+      const whole = Math.floor(total32 / 32);
+      const rem = total32 % 32;
+
+      if (rem === 0) return `${sign}${whole}`;
+      const divisor = gcd(rem, 32);
+      const num = rem / divisor;
+      const den = 32 / divisor;
+
+      if (whole === 0) return `${sign}${num}⌟${den}`;
+      return `${sign}${whole}⌟${num}⌟${den}`;
+    }
+
+    function getSeedNumberText() {
+      if (lastAns === null || !Number.isFinite(lastAns)) return '0';
+      return formatNumber(lastAns);
+    }
+
+    function renderExpr() {
+      exprEl.textContent = '';
+      exprEl.appendChild(document.createTextNode(expr));
+      const cursor = document.createElement('span');
+      cursor.className = 'lcd-cursor';
+      exprEl.appendChild(cursor);
+      exprEl.scrollLeft = exprEl.scrollWidth;
+    }
+
+    /**
+     * Converts TI-30X IIS fraction notation (`⌟`) into TI-89 style pretty-print
+     * stacked fraction HTML elements for the history tape.
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatPrettyPrint(str) {
+      const safe = escapeHtml(str);
+      // Mixed numbers: e.g. 1⌟3⌟8
+      let out = safe.replace(
+        /(-?\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)/g,
+        '$1<span class="pp-frac"><span class="pp-num">$2</span><span class="pp-den">$3</span></span>'
+      );
+      // Simple fractions: e.g. 3⌟4
+      out = out.replace(
+        /(-?\d+(?:\.\d+)?)⌟(\d+(?:\.\d+)?)/g,
+        '<span class="pp-frac"><span class="pp-num">$1</span><span class="pp-den">$2</span></span>'
+      );
+      return out;
+    }
+
+    function renderHistory() {
+      historyEl.innerHTML = '';
+      if (history.length === 0) {
+        return;
+      }
+
+      history.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+
+        const expDiv = document.createElement('div');
+        expDiv.className = 'history-expr';
+        expDiv.innerHTML = formatPrettyPrint(item.expr);
+
+        const resDiv = document.createElement('div');
+        resDiv.className = item.isErr ? 'history-res is-err' : 'history-res';
+        resDiv.innerHTML = item.isErr ? escapeHtml(item.result) : formatPrettyPrint(item.result);
+
+        row.appendChild(expDiv);
+        row.appendChild(resDiv);
+
+        // Single tap: copy result | Double tap: reload expression
+        let tapTimer = null;
+        row.addEventListener('click', () => {
+          if (tapTimer) {
+            clearTimeout(tapTimer);
+            tapTimer = null;
+            expr = item.expr;
+            renderExpr();
+            showToast('Expression reloaded');
+          } else {
+            tapTimer = setTimeout(() => {
+              tapTimer = null;
+              if (!item.isErr) {
+                copyText(item.result);
+                showToast(`Copied: ${item.result}`);
+              }
+            }, 220);
+          }
+        });
+
+        historyEl.appendChild(row);
+      });
+
+      historyEl.scrollTop = historyEl.scrollHeight;
+    }
+
+    /**
+     * Renders the 5x2 On-LCD soft-key grid (10 slots, always 2 rows of 5).
+     */
+    function renderMenu() {
+      menuBarEl.innerHTML = '';
+
+      if (!currentCat) {
+        statusMode.textContent = 'CONV: TOP';
+        for (let i = 0; i < 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (i < CATEGORIES.length) {
+            const cat = CATEGORIES[i];
+            btn.className = 'lcd-soft-btn';
+            btn.textContent = cat.name;
+            btn.addEventListener('click', () => {
+              currentCat = cat;
+              renderMenu();
+            });
+          } else if (i === 9) {
+            btn.className = 'lcd-soft-btn is-trig';
+            btn.textContent = 'TRIG';
+            btn.addEventListener('click', () => {
+              currentCat = { id: 'TRIG', name: 'TRIG', isTrig: true };
+              renderMenu();
+            });
+          } else {
+            btn.className = 'lcd-soft-btn is-empty';
+            btn.textContent = '—';
+          }
+          menuBarEl.appendChild(btn);
+        }
+      } else if (currentCat.isTrig) {
+        statusMode.textContent = 'TRIG (DEG)';
+        for (let i = 0; i < 10; i++) {
+          const slot = TRIG_SLOTS[i];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (slot) {
+            btn.className = 'lcd-soft-btn';
+            btn.textContent = slot.label;
+            btn.addEventListener('click', () => {
+              expr += slot.insert;
+              renderExpr();
+            });
+          } else {
+            btn.className = 'lcd-soft-btn is-empty';
+            btn.textContent = '—';
+          }
+          menuBarEl.appendChild(btn);
+        }
+      } else {
+        statusMode.textContent = `CONV: ${currentCat.name}`;
+        const units = currentCat.units;
+        for (let i = 0; i < 10; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          if (i < units.length) {
+            const uKey = units[i];
+            btn.className = 'lcd-soft-btn';
+            btn.textContent = UNITS[uKey].label;
+            btn.addEventListener('click', () => handleUnitTap(uKey));
+          } else {
+            btn.className = 'lcd-soft-btn is-empty';
+            btn.textContent = '—';
+          }
+          menuBarEl.appendChild(btn);
+        }
+      }
+    }
+
+    /**
+     * TI-86 inline unit insertion:
+     * - After a number, fraction, `ANS`, or `)`: automatically appends `_${unit} ▶ `.
+     * - After `▶ ` or a compound operator (`/` or `*`): appends `${unit}`.
+     * - When empty or after an operator / `(`: automatically inserts `ANS` (or `0` if none) + `_${unit} ▶ `.
+     */
+    function handleUnitTap(uKey) {
+      const trimmed = expr.trimEnd();
+      if (!trimmed) {
+        expr = `${getSeedNumberText()}_${uKey} ▶ `;
+      } else if (/(?:[0-9)]|\bANS)$/.test(trimmed)) {
+        expr = `${trimmed}_${uKey} ▶ `;
+      } else if (/(?:▶|[*/])$/.test(trimmed)) {
+        expr += uKey;
+      } else if (/[+\-−×÷(]$/.test(trimmed)) {
+        expr = `${trimmed}${getSeedNumberText()}_${uKey} ▶ `;
+      } else {
+        expr += uKey;
+      }
+      renderExpr();
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 1500);
+    }
+
+    /**
+     * Triggers a short haptic pulse on supported mobile devices (e.g., Android Chrome).
+     */
+    function haptic(ms = 30) {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function applyTheme(idx) {
+      const root = document.documentElement;
+      THEMES.forEach(t => root.classList.remove(t.cls));
+      const t = THEMES[idx];
+      root.classList.add(t.cls);
+      btnTheme.textContent = `Theme: ${t.label}`;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t.meta);
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS
+    // =========================================================================
+    // Trigger haptic feedback on any calculator button tap
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.calc-key, .lcd-soft-btn, .theme-btn')) {
+        haptic(e.target.closest('#btn-enter') ? 45 : 30);
+      }
+    }, true);
+
+    btnTheme.addEventListener('click', () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme(themeIdx);
+    });
+
+    // Keypad EXIT button: returns to top-level 5x2 categories grid
+    document.getElementById('btn-exit').addEventListener('click', () => {
+      if (currentCat) {
+        currentCat = null;
+        renderMenu();
+      }
+    });
+
+    // Keypad A b/c fraction button: inserts TI-30X IIS separator `⌟`
+    document.getElementById('btn-frac').addEventListener('click', () => {
+      const tailMatch = expr.match(/(-?\d+(?:\.\d+)?(?:⌟\d+(?:\.\d+)?)*)$/);
+      if (tailMatch) {
+        const sepCount = (tailMatch[0].match(/⌟/g) || []).length;
+        if (sepCount < 2) {
+          expr += '⌟';
+          renderExpr();
+        }
+      }
+    });
+
+    document.querySelectorAll('[data-insert]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        expr += btn.dataset.insert;
+        renderExpr();
+      });
+    });
+
+    document.getElementById('btn-to-frac').addEventListener('click', () => {
+      try {
+        let targetVal = null;
+        const raw = autoCloseParens(expr.trim());
+        if (raw) {
+          targetVal = evaluateExpression(raw);
+          lastAns = targetVal;
+          const fracStr = decimalToFraction32(targetVal);
+          history.push({ expr: `${raw} ►FRAC`, result: fracStr, isErr: false });
+          expr = '';
+          renderHistory();
+          renderExpr();
+        } else if (lastAns !== null && Number.isFinite(lastAns)) {
+          const fracStr = decimalToFraction32(lastAns);
+          history.push({ expr: `${formatNumber(lastAns)} ►FRAC`, result: fracStr, isErr: false });
+          renderHistory();
+        } else {
+          showToast('Enter a decimal first');
+        }
+      } catch (err) {
+        history.push({ expr: `${autoCloseParens(expr.trim())} ►FRAC`, result: err.message || 'ERR: SYNTAX', isErr: true });
+        renderHistory();
+      }
+    });
+
+    document.getElementById('btn-del').addEventListener('click', () => {
+      if (expr.endsWith(' ▶ ')) {
+        expr = expr.slice(0, -3);
+      } else {
+        expr = expr.slice(0, -1);
+      }
+      renderExpr();
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      expr = '';
+      renderExpr();
+    });
+
+    document.getElementById('btn-enter').addEventListener('click', () => {
+      const raw = autoCloseParens(expr.trim());
+      if (!raw) return;
+      try {
+        const res = evaluateExpression(raw);
+        lastAns = res;
+        const formatted = formatNumber(res);
+        history.push({ expr: raw, result: formatted, isErr: false });
+        expr = '';
+      } catch (err) {
+        history.push({ expr: raw, result: err.message || 'ERR: SYNTAX', isErr: true });
+      }
+      renderHistory();
+      renderExpr();
+    });
+
+    // Keyboard shortcuts for desktop preview/testing
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btn-enter').click();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        document.getElementById('btn-del').click();
+      } else if (e.key === 'Escape') {
+        if (currentCat) {
+          currentCat = null;
+          renderMenu();
+        } else {
+          document.getElementById('btn-clear').click();
+        }
+      }
+    });
+
+    // Initial render
+    applyTheme(0);
+    renderHistory();
+    renderExpr();
+    renderMenu();
+  </script>
+</body>
+</html>
